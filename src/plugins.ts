@@ -17,7 +17,7 @@ export const PLUGINS: PluginConfig[] = [
     name: "Starlight Blog",
     packageName: "starlight-blog",
     repository: "HiDeoo/starlight-blog",
-    translationsPath: "packages/starlight-blog/translations.ts",
+    translationsPath: "packages/starlight-blog/src/translations.ts",
   },
   {
     name: "Starlight Cooler Credit",
