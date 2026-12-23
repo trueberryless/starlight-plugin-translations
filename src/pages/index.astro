@@ -1,4 +1,7 @@
 ---
+import OverviewCard from "../components/OverviewCard.astro";
+import Section from "../components/Section.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatCount } from "../libs/format";
 import {
   getLanguageProgress,
@@ -6,10 +9,6 @@ import {
   getTrackedLanguages,
   getTrackedPlugins,
 } from "../libs/tracker";
-
-import OverviewCard from "../components/OverviewCard.astro";
-import Section from "../components/Section.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
 
 const plugins = await getTrackedPlugins();
 const languages = getTrackedLanguages(plugins);
