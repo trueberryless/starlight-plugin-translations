@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Trigger Netlify build
         run: |
-          curl -X POST "$NETLIFY_BUILD_HOOK"
+          curl --fail -X POST "$NETLIFY_BUILD_HOOK"
         env:
           NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
