@@ -5,7 +5,7 @@ import ProgressBar from "./ProgressBar.astro";
 interface Props {
   description: string;
   href: string;
-  progress: Progress;
+  progress?: Progress | undefined;
   subtitle?: string | undefined;
   title: string;
 }
@@ -19,7 +19,7 @@ const { description, href, progress, subtitle, title } = Astro.props;
   </h3>
   {subtitle && <p class="card-subtitle">{subtitle}</p>}
   <p class="card-description">{description}</p>
-  <ProgressBar {progress} />
+  {progress && <ProgressBar {progress} />}
 </li>
 
 <style>

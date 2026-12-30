@@ -37,34 +37,44 @@ const { name, packageName } = plugin.config;
 >
   <PageHeader
     eyebrow="Plugin"
-    progress={getPluginProgress(plugin)}
+    progress={plugin.isAvailable ? getPluginProgress(plugin) : undefined}
     title={name}
   >
     <a href={getRepositoryUrl(plugin.config)}>Repository</a>
-    <a href={plugin.url}>Translations file</a>
+    {plugin.isAvailable && <a href={plugin.url}>Translations file</a>}
     <a href={`https://npmx.dev/package/${packageName}`}>npmx</a>
   </PageHeader>
 
-  <Section id="by-language" title="By language">
-    <p slot="description">
-      {formatCount(plugin.keys.length, "key", "keys")} translated in
-      {formatCount(plugin.locales.length, "language", "languages")} besides
-      English.
-    </p>
-    <ul class="stack">
-      {plugin.locales.map((locale) => (
-        <LocaleStatus
-          keys={locale.keys}
-          subtitle={locale.lang}
-          title={locale.names.nativeName}
-        />
-      ))}
-    </ul>
-  </Section>
+  {plugin.isAvailable ? (
+    <>
+      <Section id="by-language" title="By language">
+        <p slot="description">
+          {formatCount(plugin.keys.length, "key", "keys")} translated in
+          {formatCount(plugin.locales.length, "language", "languages")} besides
+          English.
+        </p>
+        <ul class="stack">
+          {plugin.locales.map((locale) => (
+            <LocaleStatus
+              keys={locale.keys}
+              subtitle={locale.lang}
+              title={locale.names.nativeName}
+            />
+          ))}
+        </ul>
+      </Section>
 
-  {plugin.locales.length > 0 && (
-    <Section id="by-key" title="By key">
-      <StatusTable {plugin} />
+      {plugin.locales.length > 0 && (
+        <Section id="by-key" title="By key">
+          <StatusTable {plugin} />
+        </Section>
+      )}
+    </>
+  ) : (
+    <Section id="unavailable" title="Translations unavailable">
+      <p>
+        The translations of this plugin could not be read from its repository.
+      </p>
     </Section>
   )}
 </BaseLayout>

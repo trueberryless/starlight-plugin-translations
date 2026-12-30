@@ -29,9 +29,13 @@ const languages = getTrackedLanguages(plugins);
     <ul>
       {plugins.map((plugin) => (
         <OverviewCard
-          description={`${formatCount(plugin.keys.length, "key", "keys")} · ${formatCount(plugin.locales.length, "language", "languages")}`}
+          description={
+            plugin.isAvailable
+              ? `${formatCount(plugin.keys.length, "key", "keys")} · ${formatCount(plugin.locales.length, "language", "languages")}`
+              : "Translations unavailable"
+          }
           href={`/plugins/${plugin.config.packageName}/`}
-          progress={getPluginProgress(plugin)}
+          progress={plugin.isAvailable ? getPluginProgress(plugin) : undefined}
           subtitle={plugin.config.packageName}
           title={plugin.config.name}
         />

@@ -75,15 +75,18 @@ function mergeProgress(progresses: Progress[]): Progress {
 }
 
 async function trackPlugin(config: PluginConfig): Promise<TrackedPlugin> {
+  const url = getTranslationsFileUrl(config);
   const source = await fetchTranslationsFile(config);
-  const translations = parseTranslations(source, config.translationsPath);
+  const translations =
+    source === undefined ? undefined : tryParseTranslations(source, config);
+  const defaultKeys = translations?.get(DEFAULT_LOCALE);
 
-  const defaultKeys = translations.get(DEFAULT_LOCALE);
-  if (!defaultKeys) {
-    throw new AstroError(
-      `The translations of the \`${config.packageName}\` plugin do not include the default \`${DEFAULT_LOCALE}\` locale.`,
-      `Check the translations file at ${getTranslationsFileUrl(config)}.`
+  if (!translations || !defaultKeys) {
+    console.warn(
+      `[tracker] No \`${DEFAULT_LOCALE}\` translations of the \`${config.packageName}\` plugin found at ${url}. Update its entry in \`src/plugins.ts\`.`
     );
+
+    return { config, isAvailable: false, keys: [], locales: [], url };
   }
 
   const keys: TrackedKey[] = [...defaultKeys].map(([name, line]) => ({
@@ -103,16 +106,20 @@ async function trackPlugin(config: PluginConfig): Promise<TrackedPlugin> {
     }))
     .sort((a, b) => a.lang.localeCompare(b.lang));
 
-  return { config, keys, locales, url: getTranslationsFileUrl(config) };
+  return { config, isAvailable: true, keys, locales, url };
 }
 
-async function fetchTranslationsFile(config: PluginConfig): Promise<string> {
+// Returns `undefined` for a missing file. Other failures may be temporary and fail the build.
+async function fetchTranslationsFile(
+  config: PluginConfig
+): Promise<string | undefined> {
   const url = getRawTranslationsFileUrl(config);
 
   try {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
+    if (response.status === 404) return undefined;
     if (!response.ok)
       throw new Error(`${response.status} ${response.statusText}`);
 
@@ -120,13 +127,23 @@ async function fetchTranslationsFile(config: PluginConfig): Promise<string> {
   } catch (error) {
     throw new AstroError(
       `Failed to fetch the translations of the \`${config.packageName}\` plugin from ${url}: ${error instanceof Error ? error.message : String(error)}.`,
-      `Check that the \`repository\`, \`translationsPath\` and \`branch\` options in \`src/plugins.ts\` still point to an existing file.`
+      `Try to build the site again later.`
     );
+  }
+}
+
+function tryParseTranslations(source: string, config: PluginConfig) {
+  try {
+    return parseTranslations(source, config.translationsPath);
+  } catch {
+    return undefined;
   }
 }
 
 export interface TrackedPlugin {
   config: PluginConfig;
+  /** Whether the translations file could be read. */
+  isAvailable: boolean;
   /** The keys of the default locale. */
   keys: TrackedKey[];
   /** The non-default locales translated by the plugin. */

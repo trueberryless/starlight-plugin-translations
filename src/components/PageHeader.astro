@@ -5,7 +5,7 @@ import ProgressBar from "./ProgressBar.astro";
 interface Props {
   eyebrow: string;
   lang?: string | undefined;
-  progress: Progress;
+  progress?: Progress | undefined;
   subtitle?: string | undefined;
   title: string;
 }
@@ -26,12 +26,14 @@ const { eyebrow, lang, progress, subtitle, title } = Astro.props;
       <slot />
     </p>
   )}
-  <div class="page-header-progress">
-    <ProgressBar {progress} />
-    <p>
-      {progress.done} of {progress.total} translations done
-    </p>
-  </div>
+  {progress && (
+    <div class="page-header-progress">
+      <ProgressBar {progress} />
+      <p>
+        {progress.done} of {progress.total} translations done
+      </p>
+    </div>
+  )}
 </header>
 
 <style>
