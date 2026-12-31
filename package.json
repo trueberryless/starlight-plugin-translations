@@ -25,11 +25,11 @@
   },
   "dependencies": {
     "astro": "^7.3.5",
-    "oxc-parser": "^0.151.0"
+    "oxc-parser": "^0.165.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "oxfmt": "^0.84.0",
+    "oxfmt": "^0.85.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
